@@ -1,8 +1,4 @@
-<div align="center">
-  <img src="assets/banner.svg" alt="Kuro" width="100%" />
-</div>
-
-<br />
+# Kuro
 
 Find outfit combinations, match garments from any photo to real store pieces, and see which shops carry them nearby.
 
