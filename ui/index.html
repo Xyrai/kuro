@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="editorial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>KURO</title>
+  <link rel="stylesheet" href="./vendor/leaflet.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Flagship Storefront Header (Drag + Double-Click Maximize + Clean Top Nav) -->
+    <header class="store-header" id="titlebar">
+      <div class="header-left">
+        <span class="wordmark">KURO</span>
+        <div class="kuro-hist-group">
+          <button class="kuro-hist-btn" id="btn-kuro-back" type="button" title="Back (Mouse Back / Alt+Left)" disabled>&lt;</button>
+          <button class="kuro-hist-btn" id="btn-kuro-fwd" type="button" title="Forward (Mouse Forward / Alt+Right)" disabled>&gt;</button>
+        </div>
+      </div>
+
+      <nav class="top-nav" id="desktop-nav" aria-label="Primary Navigation">
+        <button class="top-nav-btn active" data-view="inspo" type="button">Looks</button>
+        <button class="top-nav-btn" data-view="tryon" type="button">Studio</button>
+        <button class="top-nav-btn" data-view="builder" type="button">Mix</button>
+        <button class="top-nav-btn" data-view="stores" type="button">Stores</button>
+        <button class="top-nav-btn" data-view="wardrobe" type="button">Closet <span class="nav-badge" id="hdr-closet-count">0</span></button>
+        <button class="top-nav-btn" data-view="mastery" type="button">Style</button>
+      </nav>
+
+      <div class="header-right">
+        <button class="icon-pill" id="btn-sync-shortcut" data-view="sync" type="button" title="Settings (Appearance, Phone Sync &amp; Backup)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+        <div class="win-controls" id="win-controls">
+          <button class="win-btn" id="btn-min" type="button" title="Minimize" aria-label="Minimize">
+            <svg viewBox="0 0 12 12"><rect x="1.5" y="5.5" width="9" height="1.1" fill="currentColor"/></svg>
+          </button>
+          <button class="win-btn" id="btn-max" type="button" title="Maximize / Restore" aria-label="Maximize">
+            <svg id="icon-max" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button class="win-btn close" id="btn-close" type="button" title="Close" aria-label="Close">
+            <svg viewBox="0 0 12 12"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Width Gallery Viewport -->
+    <main class="main-canvas" id="main-canvas"></main>
+
+    <!-- Mobile Clean Bottom Bar -->
+    <nav class="mobile-tabbar" id="mobile-nav">
+      <button class="tab-btn active" data-view="inspo" type="button">LOOKS</button>
+      <button class="tab-btn" data-view="tryon" type="button">STUDIO</button>
+      <button class="tab-btn" data-view="builder" type="button">LAB</button>
+      <button class="tab-btn" data-view="stores" type="button">STORES</button>
+      <button class="tab-btn" data-view="wardrobe" type="button">CLOSET</button>
+      <button class="tab-btn" data-view="mastery" type="button">IQ</button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="./vendor/leaflet.js"></script>
+  <script src="./js/live_catalog.js"></script>
+  <script src="./js/fashion_data.js"></script>
+  <script src="./js/extra_collections.js"></script>
+  <script src="./js/creator_originals.js"></script>
+  <script src="./js/store_rack.js"></script>
+  <script src="./js/color_engine.js"></script>
+  <script src="./js/outfit_generator.js"></script>
+  <script src="./js/style_intel.js"></script>
+  <script src="./js/style_mastery.js"></script>
+  <script src="./js/tryon_studio.js"></script>
+  <script src="./js/qr_mini.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/kuro_boost.js"></script>
+</body>
+</html>
