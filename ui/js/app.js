@@ -254,51 +254,59 @@
     const pick = (arr) => arr[Math.floor(cryptoRandom() * arr.length)];
     const seen = new Set(dynamicRealLooks.map((l) => (l.pieceIds || []).join("|")));
     const out = [];
-    let tries = 0;
+    const maxBud = Number(appState.fitBudget || 0);
+    const runPass = (minScore, allowLightBudget) => {
+      let tries = 0;
+      const maxTries = count * 16;
+      while (out.length < count && tries < maxTries) {
+        tries++;
+        const top = pick(tops);
+        const bot = pick(bots);
+        if (!top || !bot) break;
+        const useOuter = allowLightBudget && maxBud > 0
+          ? false
+          : (sF === "outerwear" ? true : (sF === "gym" || sF === "home" ? cryptoRandom() > 0.8 : cryptoRandom() > 0.55));
+        const outer = (useOuter && outers.length) ? pick(outers) : null;
+        const shoe = (sF === "home" || !shoes.length) ? null : pick(shoes);
+        const acc = (sF === "home" || allowLightBudget || !accs.length) ? null : pick(accs);
 
-    while (out.length < count && tries < count * 14) {
-      tries++;
-      const top = pick(tops);
-      const bot = pick(bots);
-      const useOuter = sF === "outerwear" ? true : (sF === "gym" || sF === "home" ? cryptoRandom() > 0.8 : cryptoRandom() > 0.55);
-      const outer = (useOuter && outers.length) ? pick(outers) : null;
-      const shoe = (sF === "home" || !shoes.length) ? null : pick(shoes);
-      const acc = (sF === "home" || !accs.length) ? null : pick(accs);
+        const ev = window.KuroStyleIntel.evaluateRealOutfit(outer, top, bot, shoe);
+        if (ev.overall < minScore) continue;
+        if (maxBud > 0) {
+          const totP = [outer, top, bot, shoe, acc].filter(Boolean).reduce((s, p) => s + (Number(p.priceEur) || 0), 0);
+          if (totP > maxBud) continue;
+        }
 
-      const ev = window.KuroStyleIntel.evaluateRealOutfit(outer, top, bot, shoe);
-      if (ev.overall < 90) continue;
-      const maxBud = Number(appState.fitBudget || 0);
-      if (maxBud > 0) {
-        const totP = [outer, top, bot, shoe, acc].filter(Boolean).reduce((s, p) => s + (Number(p.priceEur) || 0), 0);
-        if (totP > maxBud) continue;
+        const pcs = [outer, top, bot, shoe, acc].filter(Boolean);
+        const sig = pcs.map((p) => p.id).join("|");
+        if (seen.has(sig)) continue;
+        seen.add(sig);
+
+        const upper = outer || top;
+        const id = `livecombo-${Date.now()}-${dynamicComboCounter++}`;
+        out.push({
+          id,
+          generatedReal: true,
+          title: `${upper.name} & ${bot.name}`,
+          styleCat: sF !== "all" ? sF : (upper.styleCat || "minimal"),
+          gender: gF !== "all" ? gF : (top.gender || "unisex"),
+          materialTag: mF !== "all" ? mF : top.material,
+          storeTag: upper.storeId,
+          vibe: `${ev.overall}% Match · ${top.material}`,
+          season: outer ? "Autumn / Winter" : "All-Season",
+          vtaperScore: ev.overall,
+          realScore: ev.overall,
+          harmonyLabel: (ev.reasons && ev.reasons[0]) || "Harmonious Pairing",
+          image: upper.modelImg || upper.productImg,
+          dualImages: [upper.modelImg || upper.productImg, bot.modelImg || bot.productImg],
+          palette: [...new Set(pcs.map((p) => p.colorId))].slice(0, 4),
+          silhouetteNote: `${(ev.reasons || []).join(" ")} Built 100% from direct-buy store pieces.`,
+          pieceIds: pcs.map((p) => p.id),
+        });
       }
-
-      const pcs = [outer, top, bot, shoe, acc].filter(Boolean);
-      const sig = pcs.map((p) => p.id).join("|");
-      if (seen.has(sig)) continue;
-      seen.add(sig);
-
-      const upper = outer || top;
-      const id = `livecombo-${Date.now()}-${dynamicComboCounter++}`;
-      out.push({
-        id,
-        generatedReal: true,
-        title: `${upper.name} & ${bot.name}`,
-        styleCat: sF !== "all" ? sF : (upper.styleCat || "minimal"),
-        gender: gF !== "all" ? gF : (top.gender || "unisex"),
-        materialTag: mF !== "all" ? mF : top.material,
-        storeTag: upper.storeId,
-        vibe: `${ev.overall}% Match · ${top.material}`,
-        season: outer ? "Autumn / Winter" : "All-Season",
-        vtaperScore: ev.overall,
-        harmonyLabel: ev.reasons[0] || "Harmonious Pairing",
-        image: upper.modelImg || upper.productImg,
-        dualImages: [upper.modelImg || upper.productImg, bot.modelImg || bot.productImg],
-        palette: [...new Set(pcs.map((p) => p.colorId))].slice(0, 4),
-        silhouetteNote: `${ev.reasons.join(" ")} Built 100% from direct-buy store pieces.`,
-        pieceIds: pcs.map((p) => p.id)
-      });
-    }
+    };
+    runPass(90, false);
+    if (out.length < count) runPass(80, true);
     return out;
   }
 
@@ -4007,13 +4015,31 @@
     });
     const loadMoreBtn = document.getElementById("btn-load-more-looks");
     if (loadMoreBtn) loadMoreBtn.addEventListener("click", () => {
+      const prevScroll = main.scrollTop;
       const currentOrdered = getOrderedLooks();
       if (visibleLookCount >= currentOrdered.length) {
         const more = generateLiveRealCombos(24);
-        dynamicRealLooks = [...dynamicRealLooks, ...more];
+        if (more.length) {
+          dynamicRealLooks = [...dynamicRealLooks, ...more];
+          // Pin existing order first and append fresh combos directly below where the user scrolled
+          const baseIds = currentOrdered.map((l) => l.id);
+          shuffledLookOrder = [...baseIds, ...more.map((l) => l.id)];
+          visibleLookCount = baseIds.length + more.length;
+          renderView();
+          main.scrollTop = prevScroll;
+          main.scrollBy({ top: 240, behavior: "smooth" });
+          showToast(`Mixed ${more.length} fresh outfits`);
+        } else {
+          performTrueLookShuffle();
+          renderView();
+          main.scrollTop = 0;
+          showToast("Shuffled matching outfits");
+        }
+      } else {
+        visibleLookCount += 24;
+        renderView();
+        main.scrollTop = prevScroll;
       }
-      visibleLookCount += 24;
-      renderView();
     });
 
     main.querySelectorAll("[data-quick-try]").forEach((b) => b.addEventListener("click", (e) => {
